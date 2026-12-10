@@ -835,8 +835,11 @@ window.assignClassTeachers = clsId => {
       if (em) newSubs[inp.dataset.sub] = em;
     });
 
-    c.guide = guide; c.guideName = guideName; c.subjects = newSubs;
-    await setDoc(doc(db, 'classes', clsId), { guide, guideName, subjects: newSubs, u: Date.now() }, { merge: true });
+    // قائمة الأعضاء (يقرأها دفتر المعلم school.html) + مواد الشعبة (يقرأها سجل الدرجات)
+    const members = [...new Set([guide, ...Object.values(newSubs)].filter(Boolean))];
+    const subList = [...new Set([...(c.sub || SUBJECTS), ...Object.keys(newSubs)])];
+    c.guide = guide; c.guideName = guideName; c.subjects = newSubs; c.members = members; c.sub = subList;
+    await setDoc(doc(db, 'classes', clsId), { guide, guideName, subjects: newSubs, members, sub: subList, u: Date.now() }, { merge: true });
     
     // مزامنة سجلات المعلمين
     if (guide) await setDoc(doc(db, 'teachers', guide), { guide: true }, { merge: true });
