@@ -391,7 +391,7 @@ window.openSubjectBreakdownModal = (clsId, sid, sName, sub, mIdx) => {
     // ربط الحساب التلقائي الفوري داخل النافذة
     setTimeout(() => {
       const calcTot = () => {
-        const t = (num($('#is-exam').value) \vert{}\vert{} 0) + (num($('#is-act').value) || 0);
+        const t = (num($('#is-exam').value) || 0) + (num($('#is-act').value) || 0);
         $('#is-tot').textContent = Math.min(100, t);
       };
       $('#is-exam').oninput = calcTot; $('#is-act').oninput = calcTot;
@@ -838,14 +838,30 @@ window.assignClassTeachers = clsId => {
     // قائمة الأعضاء (يقرأها دفتر المعلم school.html) + مواد الشعبة (يقرأها سجل الدرجات)
     const members = [...new Set([guide, ...Object.values(newSubs)].filter(Boolean))];
     const subList = [...new Set([...(c.sub || SUBJECTS), ...Object.keys(newSubs)])];
-    c.guide = guide; c.guideName = guideName; c.subjects = newSubs; c.members = members; c.sub = subList;
-    await setDoc(doc(db, 'classes', clsId), { guide, guideName, subjects: newSubs, members, sub: subList, u: Date.now() }, { merge: true });
-    
-    // مزامنة سجلات المعلمين
-    if (guide) await setDoc(doc(db, 'teachers', guide), { guide: true }, { merge: true });
-    for (const em of Object.values(newSubs)) {
-      await setDoc(doc(db, 'teachers', em), { isTeacher: true }, { merge: true });
+    try {
+      // المرحلة 1: التعيين نفسه
+      await setDoc(doc(db, 'classes', clsId), { guide, guideName, subjects: newSubs, u: Date.now() }, { merge: true });
+      c.guide = guide; c.guideName = guideName; c.subjects = newSubs;
+    } catch (e) {
+      return toast('❌ فشل حفظ التعيين: ' + (e.code || e.message));
     }
+    try {
+      // المرحلة 2: ظهور الشعبة عند المعلم + المادة بسجل الدرجات
+      await setDoc(doc(db, 'classes', clsId), { members, sub: subList }, { merge: true });
+      c.members = members; c.sub = subList;
+    } catch (e) {
+      toast('⚠️ حُفظ التعيين لكن تعذر تحديث الأعضاء/المواد: ' + (e.code || e.message) + ' — قواعد Firestore تحتاج تسمح بالحقلين members و sub');
+      drawAdminClasses();
+      return;
+    }
+
+    // مزامنة سجلات المعلمين
+    try {
+      if (guide) await setDoc(doc(db, 'teachers', guide), { guide: true }, { merge: true });
+      for (const em of Object.values(newSubs)) {
+        await setDoc(doc(db, 'teachers', em), { isTeacher: true }, { merge: true });
+      }
+    } catch (e) { toast('⚠️ تعذر تحديث سجل المعلم: ' + (e.code || e.message)); drawAdminClasses(); return; }
     toast('تم حفظ تعيينات الكادر ✅');
     drawAdminClasses();
   });
