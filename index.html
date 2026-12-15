@@ -599,6 +599,7 @@ window.exportPrintModal = clsId => {
   `);
 };
 
+const AR=r=>{if(!r)return;const w=document.createTreeWalker(r,NodeFilter.SHOW_TEXT);let n;while(n=w.nextNode()){if(/^(STYLE|SCRIPT)$/.test(n.parentNode.nodeName))continue;n.nodeValue=n.nodeValue.replace(/[0-9]/g,d=>'٠١٢٣٤٥٦٧٨٩'[d])}};
 window.triggerPrint = clsId => {
   const cls = appState.classes.find(c => c.id === clsId);
   const year = $('#p-year').value.trim();
@@ -619,6 +620,7 @@ window.triggerPrint = clsId => {
   }).join('');
 
   $('#print-area').innerHTML = pagesHtml;
+  AR($('#print-area'));
   setTimeout(() => { window.print(); }, 200);
 };
 

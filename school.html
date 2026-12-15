@@ -501,12 +501,13 @@ function paperSr(c,L,s,N,yr){
   +`<table class="mt tw2" dir="rtl" style="margin-top:3mm">${cg}<tr style="height:11mm"><td class="lb2">المجموع</td>${sum.map(x=>`<td class="v2">${x}</td>`).join('')}</tr><tr style="height:11mm"><td class="lb2">النتيجة</td>${'<td></td>'.repeat(16)}</tr></table>`
   +`<div class="bot"><div class="bl">نتيجة الامتحان</div><div class="bv">${r.res==='—'?'':r.res}</div><div class="bl">مرشد الصف</div><div class="bv w">${esc(g)}</div><div class="bl" style="flex-basis:22mm">المدير</div><div class="bv w">${esc(N.p||'')}</div></div></div>`;
 }
+const AR=r=>{if(!r)return;const w=document.createTreeWalker(r,NodeFilter.SHOW_TEXT);let n;while(n=w.nextNode()){if(/^(STYLE|SCRIPT)$/.test(n.parentNode.nodeName))continue;n.nodeValue=n.nodeValue.replace(/[0-9]/g,d=>'٠١٢٣٤٥٦٧٨٩'[d])}};
 window.pr=all=>{
  const c=curC(),L=rosterOf(c),list=all?L:L.filter(s=>s.eid===RS),early=EARLY(c),N=NMS();
  const d=new Date(),y=d.getFullYear(),yr='\u202D'+(d.getMonth()>=8?y+' / '+(y+1):(y-1)+' / '+y)+'\u202C';
  $('#pr').innerHTML=list.map(s=>early?paperJr(c,L,s,N,yr):paperSr(c,L,s,N,yr)).join('');
  window.onafterprint=()=>{$('#pr').innerHTML=''};
- setTimeout(()=>window.print(),150);
+ AR($('#pr'));setTimeout(()=>window.print(),150);
 };
 </script>
 <script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))</script>
